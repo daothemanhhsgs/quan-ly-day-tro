@@ -36,7 +36,7 @@ app.get('/api/health', (req, res) => {
 // =========================================================================
 // TV1 (Auth & Public):
 app.use('/api/auth', require('./routes/authRoutes'));
-// app.use('/api/public', require('./routes/publicRoutes'));
+app.use('/api/public', require('./routes/publicRoutes'));
 
 // TV2 (Phòng, Khách thuê & Hợp đồng ở ghép):
 // app.use('/api/rooms', require('./routes/roomRoutes'));

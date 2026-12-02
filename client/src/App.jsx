@@ -1,9 +1,10 @@
 import React from 'react';
-import { Routes, Route, Navigate, Link } from 'react-router-dom';
-import { Button, Card, Typography } from 'antd';
+import { Routes, Route, Navigate } from 'react-router-dom';
+import { Card, Typography } from 'antd';
 import ProtectedRoute from './components/ProtectedRoute';
 import AdminLayout from './layouts/AdminLayout';
 import TenantLayout from './layouts/TenantLayout';
+import LandingPage from './pages/public/LandingPage';
 import LoginPage from './pages/auth/LoginPage';
 import ForbiddenPage from './pages/ForbiddenPage';
 
@@ -21,32 +22,11 @@ function PlaceholderPage({ title }) {
   );
 }
 
-// Trang chủ tạm trước khi triển khai F03 (Landing Page)
-function PlaceholderHome() {
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-50 p-6">
-      <div className="max-w-lg rounded-xl bg-white p-8 text-center shadow">
-        <h1 className="mb-2 text-2xl font-bold text-slate-800">
-          Hệ thống Quản lý Dãy trọ
-        </h1>
-        <p className="mb-6 text-slate-600">
-          Trang chủ công khai (F03) đang chuẩn bị triển khai.
-        </p>
-        <Link to="/login">
-          <Button type="primary" size="large">
-            Đi tới Đăng nhập
-          </Button>
-        </Link>
-      </div>
-    </div>
-  );
-}
-
 export default function App() {
   return (
     <Routes>
       {/* Công khai (TV1) */}
-      <Route path="/" element={<PlaceholderHome />} />
+      <Route path="/" element={<LandingPage />} />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/403" element={<ForbiddenPage />} />
 
