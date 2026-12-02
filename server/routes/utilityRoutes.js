@@ -1,6 +1,6 @@
 const express = require('express');
 const { verifyToken, authorizeRoles } = require('../middleware/authMiddleware');
-const { listReadings, saveReading } = require('../controllers/utility.controller');
+const { listReadings, saveReading } = require('../controllers/utilityController');
 
 const router = express.Router();
 
