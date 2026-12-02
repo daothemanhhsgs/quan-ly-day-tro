@@ -3,7 +3,7 @@ const path = require('path');
 const express = require('express');
 const cors = require('cors');
 const connectDB = require('./config/db');
-
+require('./models/user');
 const app = express();
 
 // 1. Kết nối MongoDB Atlas
@@ -59,7 +59,6 @@ app.use((req, res) => {
     message: `Không tìm thấy đường dẫn API: ${req.originalUrl}`,
   });
 });
-
 // 6. Global Error Handler (Bắt lỗi chung + lỗi trùng lặp MongoDB 11000)
 app.use((err, req, res, next) => {
   console.error('Server Error:', err);
