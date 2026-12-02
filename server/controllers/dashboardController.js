@@ -1,3 +1,5 @@
+require('../models/User');
+
 const Contract = require('../models/Contract');
 const Invoice = require('../models/Invoice');
 const MaintenanceRequest = require('../models/MaintenanceRequest');

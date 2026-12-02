@@ -1,4 +1,6 @@
 const mongoose = require('mongoose');
+require('../models/User');
+
 const MaintenanceRequest = require('../models/MaintenanceRequest');
 const { findActiveContract } = require('./tenantPortalController');
 
