@@ -7,10 +7,10 @@
 
 ## 1. Danh sách File bạn Được phép Tạo & Sửa
 
-### Backend (`/server/src/`)
-* `routes/room.routes.js` & `controllers/room.controller.js`
-* `routes/tenant.routes.js` & `controllers/tenant.controller.js`
-* `routes/contract.routes.js` & `controllers/contract.controller.js`
+### Backend (`/server/`)
+* `routes/roomRoutes.js` & `controllers/roomController.js`
+* `routes/tenantRoutes.js` & `controllers/tenantController.js`
+* `routes/contractRoutes.js` & `controllers/contractController.js`
 
 ### Frontend (`/client/src/`)
 * `pages/admin/RoomsPage.jsx`
@@ -18,7 +18,7 @@
 * `pages/admin/ContractsPage.jsx`
 * Các modal/component con đặt trong thư mục `components/admin-core/` (ví dụ: `RoomFormModal.jsx`, `ContractFormModal.jsx`, `ContractMembersModal.jsx`).
 
-*(Lưu ý: KHÔNG sửa `server.js`, `App.jsx`, các file trong `server/src/models/`, `package.json`. Import sẵn các Model trong `src/models/` và dùng `verifyToken`, `requireAdmin`, `upload`, `axiosClient` do TV1 cung cấp).*
+*(Lưu ý: `server.js`, `App.jsx`, các file trong `server/models/` và `package.json` do nhóm trưởng quản lý. Dùng model có sẵn, `verifyToken`, `authorizeRoles('ADMIN')` và `axiosClient` của repo.)*
 
 ---
 
@@ -27,9 +27,9 @@
 ### A. Quản lý Phòng (`ADMIN` only)
 1. **`GET /api/rooms`** (Hỗ trợ lọc `?status=...&floor=...&search=...`)
    * **Yêu cầu đặc biệt:** Trả kèm trường tính toán `currentOccupants` (đếm số thành viên có `status === 'ACTIVE'` trong mảng `tenants` của hợp đồng `ACTIVE` thuộc phòng đó) để Frontend hiển thị dạng `2/3 người`.
-2. **`POST /api/rooms`** (Dùng `upload.array('images', 5)` hoặc `upload.single('image')`)
+2. **`POST /api/rooms`** (Dùng trường `images` để tải tối đa 5 ảnh)
    * Thêm phòng mới. Lưu trực tiếp mảng `amenities` (vd: `["Điều hòa", "Nóng lạnh", "Tủ lạnh"]`) và mảng `images` (vd: `["/uploads/p101_1.jpg"]`).
-   * Validate: `roomNumber` không trùng (bắt lỗi `error.code === 11000`), `price > 0`, `maxOccupants >= 1`.
+   * Validate: `roomNumber` không trùng (bắt lỗi `error.code === 11000`), `monthlyRent > 0`, `maxOccupants >= 1`. API nhận thêm `price` như tên tương thích của `monthlyRent`.
 3. **`PUT /api/rooms/:id`** (Kiểm tra `ObjectId.isValid(id)`)
    * Sửa thông tin phòng. Nếu không upload ảnh mới thì giữ nguyên mảng `images` cũ.
    * Validate: Không cho giảm `maxOccupants` xuống nhỏ hơn số người đang ở thực tế (`currentOccupants`).
@@ -60,7 +60,7 @@ Mảng thành viên ở ghép được nhúng trực tiếp bên trong từng do
     ]
 
 1. **`GET /api/contracts`** (Hỗ trợ lọc `?status=ACTIVE|ENDED`)
-   * Dùng `.populate('roomId', 'roomNumber floor price maxOccupants').populate('tenants.userId', 'fullName phone cccd')`.
+   * Trả kèm phòng với `roomNumber`, `floor`, `monthlyRent`, `maxOccupants` và thông tin công khai của các thành viên.
    * Trả kèm `currentOccupants` (số phần tử có `status === 'ACTIVE'` trong `tenants`).
 2. **`POST /api/contracts`**
    * **Body:** `{ "roomId": "...", "representativeId": "...", "memberIds": ["...", "..."], "startDate": "2026-11-01", "endDate": "2027-11-01", "deposit": 3000000 }` (`memberIds` là mảng tùy chọn các bạn ở cùng ngay từ đầu).
@@ -101,4 +101,4 @@ Mảng thành viên ở ghép được nhúng trực tiếp bên trong từng do
 ---
 
 ## 5. Prompt mẫu để bắt đầu gửi cho AI
-> "Tôi gửi bạn file `AI_RULES.md` và `TASK_TV2_ROOMS_CONTRACTS.md`. Hãy làm từng cụm nhỏ cho tôi dễ hiểu và test: Bắt đầu với Backend cho cụm **Quản lý Phòng (`room.routes.js`, `room.controller.js`)** bằng Mongoose, nhớ tính kèm `currentOccupants` từ `Contract` và hướng dẫn tôi test bằng Postman."
+> "Tôi gửi bạn file `AI_RULES.md` và `TASK_TV2_ROOMS_CONTRACTS.md`. Hãy làm từng cụm nhỏ cho tôi dễ hiểu và test: Bắt đầu với Backend cho cụm **Quản lý Phòng (`roomRoutes.js`, `roomController.js`)** bằng Mongoose, nhớ tính kèm `currentOccupants` từ `Contract` và hướng dẫn tôi test bằng Postman."

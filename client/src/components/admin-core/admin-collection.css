@@ -1,0 +1,124 @@
+.admin-core {
+  max-width: 1480px;
+  margin-inline: auto;
+  padding: clamp(16px, 4vw, 48px);
+  color: #172b40;
+  min-width: 0;
+}
+
+.admin-core-header {
+  display: grid;
+  gap: 16px;
+  margin-bottom: 20px;
+  padding: clamp(16px, 3vw, 30px);
+  color: #f8fbff;
+  background: #173854;
+  border-radius: 16px;
+}
+
+.admin-core-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.admin-core-nav a {
+  padding: 5px 10px;
+  border-radius: 6px;
+  color: #e4eef7;
+  font-size: .875rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.admin-core-nav a:hover,
+.admin-core-nav a[aria-current='page'] {
+  color: white;
+  background: #346184;
+}
+
+.admin-core-title {
+  display: flex;
+  gap: 12px 20px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.admin-core-title h1 {
+  margin: 0;
+  color: inherit;
+  font-size: clamp(1.55rem, 3vw, 2.3rem);
+  font-weight: 730;
+  letter-spacing: -.025em;
+  line-height: 1.15;
+}
+
+.admin-core-actions,
+.admin-core-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.admin-core-panel {
+  min-width: 0;
+  border: 1px solid #dfe8f2;
+  border-radius: 12px;
+  background: #fff;
+  overflow: hidden;
+}
+
+.admin-core-filters {
+  padding: 14px;
+  border-bottom: 1px solid #e9eff6;
+}
+
+.admin-core-filter-search { width: min(100%, 320px); }
+.admin-core-filter-status { min-width: 150px; }
+.admin-core-filter-floor { width: 110px; }
+.admin-core-error { margin-bottom: 14px; }
+
+.admin-core-panel .ant-table-thead > tr > th {
+  background: #eff4f9;
+  color: #3e5369;
+  white-space: nowrap;
+}
+
+.admin-core-panel .ant-pagination { padding-inline: 10px; }
+.admin-core-form { margin-top: 14px; }
+.admin-core-full-width { width: 100%; }
+
+.admin-core-room-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.admin-core-room-label .ant-image-img,
+.admin-core-room-existing .ant-image-img { object-fit: cover; }
+
+.admin-core-room-existing {
+  margin-bottom: 18px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.admin-core-members-controls {
+  margin-block: 14px;
+  padding: 12px;
+  border-radius: 9px;
+  background: #f3f7fb;
+}
+
+.admin-core-members-controls .ant-form-item { margin-bottom: 8px; }
+.admin-core-member-contact { color: #526a80; font-size: .84rem; }
+
+@media (max-width: 550px) {
+  .admin-core-filter-search { flex-basis: 100%; }
+  .admin-core-title { align-items: flex-start; }
+  .admin-core-title .admin-core-actions { width: 100%; }
+}
