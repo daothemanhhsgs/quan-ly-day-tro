@@ -35,8 +35,8 @@ app.get('/api/health', (req, res) => {
 // 4. MOUNT ROUTES (Chỉ Nhóm trưởng mở comment khi merge nhánh của từng TV)
 // =========================================================================
 // TV1 (Auth & Public):
-// app.use('/api/auth', require('./routes/authRoutes'));
-// app.use('/api/public', require('./routes/publicRoutes'));
+app.use('/api/auth', require('./routes/authRoutes'));
+app.use('/api/public', require('./routes/publicRoutes'));
 
 // TV2 (Phòng, Khách thuê & Hợp đồng ở ghép):
 // app.use('/api/rooms', require('./routes/roomRoutes'));
