@@ -36,6 +36,10 @@ function isValidReading(value) {
   return Number.isFinite(value) && value >= 0;
 }
 
+function readingsConflict(value, alias) {
+  return value !== undefined && alias !== undefined && value !== alias;
+}
+
 function sendError(res, status, message) {
   return res.status(status).json({ success: false, message });
 }
@@ -161,7 +165,7 @@ async function listReadings(req, res) {
 
 async function saveReading(req, res) {
   const body = req.body ?? {};
-  const { roomId, newElectric, newWater, oldElectric: openingElectric, oldWater: openingWater } = body;
+  const { roomId, newWater, oldWater: openingWater } = body;
   const period = readPeriod(body);
 
   if (typeof roomId !== 'string' || !mongoose.isObjectIdOrHexString(roomId)) {
@@ -170,6 +174,14 @@ async function saveReading(req, res) {
   if (!period) {
     return sendError(res, 400, INVALID_PERIOD);
   }
+  if (
+    readingsConflict(body.oldElectric, body.oldElectricity) ||
+    readingsConflict(body.newElectric, body.newElectricity)
+  ) {
+    return sendError(res, 400, 'Hai tên trường của cùng một chỉ số điện phải có giá trị giống nhau.');
+  }
+  const openingElectric = body.oldElectric === undefined ? body.oldElectricity : body.oldElectric;
+  const newElectric = body.newElectric === undefined ? body.newElectricity : body.newElectric;
   if (!isValidReading(newElectric) || !isValidReading(newWater)) {
     return sendError(res, 400, 'Chỉ số điện và nước mới phải là số không âm.');
   }

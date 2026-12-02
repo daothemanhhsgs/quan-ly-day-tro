@@ -31,6 +31,7 @@
      * Nếu chưa chốt, lọc các kỳ trước của phòng rồi dùng `UtilityReading.findOne(...).sort({ year: -1, month: -1 })` để điền `newElectric` và `newWater` của kỳ gần nhất vào `oldElectric` và `oldWater` (`isRecorded: false`). Kỳ đầu chưa có số cũ trả mốc mặc định `0` để chủ trọ nhập tay.
 2. **`POST /api/utilities`**
    * **Body:** `{ "roomId": "...", "month": 11, "year": 2026, "oldElectric": 120, "newElectric": 210, "oldWater": 30, "newWater": 38 }`
+   * Khi gửi request có thể dùng `oldElectricity` và `newElectricity` thay cho `oldElectric` và `newElectric`. Nếu gửi cả hai tên cho một chỉ số, hai giá trị phải giống nhau. Phản hồi và model dùng `oldElectric` và `newElectric`.
    * Có thể nhập `oldElectric` và `oldWater` khi phòng chưa có bản ghi kỳ trước. Khi có lịch sử, server dùng chỉ số đã lưu làm mốc.
    * **Validate bắt buộc:**
      * `newElectric >= oldElectric` và `newWater >= oldWater`.
