@@ -164,6 +164,15 @@ async function listContracts(req, res) {
   }
 }
 
+async function getContract(req, res) {
+  try {
+    const data = await getSavedContract(req.params.id);
+    return res.json({ success: true, message: 'Đã lấy chi tiết hợp đồng.', data });
+  } catch (error) {
+    return handleError(res, error, 'Không thể tải chi tiết hợp đồng.');
+  }
+}
+
 async function createContract(req, res) {
   try {
     const body = req.body ?? {};
@@ -260,7 +269,7 @@ async function addMember(req, res) {
       await reserveTenants([id], session);
       contract.tenants.push({ userId: id, isRepresentative: false, status: 'ACTIVE', joinedAt: joined });
     });
-    return res.status(201).json({ success: true, message: 'Đã thêm người ở cùng.', data });
+    return res.json({ success: true, message: 'Đã thêm người ở cùng.', data });
   } catch (error) {
     return handleError(res, error, 'Không thể thêm người ở cùng.');
   }
@@ -324,5 +333,6 @@ async function terminateContract(req, res) {
 }
 
 module.exports = {
-  listContracts, createContract, listMembers, addMember, leaveMember, changeRepresentative, terminateContract,
+  listContracts, getContract, createContract, listMembers, addMember, leaveMember, changeRepresentative,
+  terminateContract,
 };

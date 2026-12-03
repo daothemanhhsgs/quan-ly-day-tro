@@ -2,7 +2,7 @@ const express = require('express');
 const multer = require('multer');
 const { verifyToken, authorizeRoles } = require('../middleware/authMiddleware');
 const validateObjectId = require('../middleware/validateObjectId');
-const { listRooms, createRoom, updateRoom, deleteRoom } = require('../controllers/roomController');
+const { listRooms, getRoom, createRoom, updateRoom, deleteRoom } = require('../controllers/roomController');
 
 const router = express.Router();
 const supportedImages = ['image/jpeg', 'image/png', 'image/webp'];
@@ -31,6 +31,7 @@ function uploadRoomImages(req, res, next) {
 router.use(verifyToken, authorizeRoles('ADMIN'));
 router.param('id', validateObjectId());
 router.get('/', listRooms);
+router.get('/:id', getRoom);
 router.post('/', uploadRoomImages, createRoom);
 router.put('/:id', uploadRoomImages, updateRoom);
 router.delete('/:id', deleteRoom);

@@ -1,6 +1,8 @@
 const bcrypt = require('bcryptjs');
 const Contract = require('../models/Contract');
+const MaintenanceRequest = require('../models/MaintenanceRequest');
 const Room = require('../models/Room');
+const UtilityReading = require('../models/UtilityReading');
 const User = require('../models/User');
 
 const TENANT_FIELDS = 'fullName phone email cccd role avatar isActive createdAt updatedAt';
@@ -220,4 +222,38 @@ async function resetTenantPassword(req, res) {
   }
 }
 
-module.exports = { listTenants, createTenant, updateTenant, resetTenantPassword };
+async function deleteTenant(req, res) {
+  try {
+    const filter = { _id: req.params.id, role: 'TENANT' };
+    await User.db.transaction(async (session) => {
+      // Serialize deletion with the User write lock used by contract assignment.
+      const tenant = await User.findOneAndUpdate(filter, { $inc: { __v: 1 } }, {
+        session, timestamps: false,
+      }).select('_id').lean();
+      if (!tenant) throw new TenantError(404, 'Không tìm thấy khách thuê.');
+
+      const userId = tenant._id;
+      if (await Contract.exists({
+        status: 'ACTIVE',
+        tenants: { $elemMatch: { userId, status: 'ACTIVE' } },
+      }).session(session)) {
+        throw new TenantError(400, 'Khách thuê đang có hợp đồng hiệu lực nên không thể xóa.');
+      }
+
+      if (
+        await Contract.exists({ 'tenants.userId': userId }).session(session) ||
+        await MaintenanceRequest.exists({ tenantId: userId }).session(session) ||
+        await UtilityReading.exists({ recordedBy: userId }).session(session)
+      ) {
+        throw new TenantError(400, 'Khách thuê đã có lịch sử sử dụng nên không thể xóa.');
+      }
+
+      await User.deleteOne(filter).session(session);
+    });
+    return res.json({ success: true, message: 'Đã xóa khách thuê.', data: { _id: req.params.id } });
+  } catch (error) {
+    return handleError(res, error, 'Không thể xóa khách thuê.');
+  }
+}
+
+module.exports = { listTenants, createTenant, updateTenant, resetTenantPassword, deleteTenant };

@@ -200,6 +200,21 @@ async function listRooms(req, res) {
   }
 }
 
+async function getRoom(req, res) {
+  try {
+    const room = await Room.findById(req.params.id).lean();
+    if (!room) throw new RoomError(404, 'Không tìm thấy phòng.');
+    const occupancy = await occupancyForRooms([room._id]);
+    return res.json({
+      success: true,
+      message: 'Đã lấy thông tin phòng.',
+      data: presentRoom(room, occupancy),
+    });
+  } catch (error) {
+    return handleError(res, error, 'Không thể tải thông tin phòng.');
+  }
+}
+
 async function createRoom(req, res) {
   const uploaded = [];
   try {
@@ -282,4 +297,4 @@ async function deleteRoom(req, res) {
   }
 }
 
-module.exports = { listRooms, createRoom, updateRoom, deleteRoom };
+module.exports = { listRooms, getRoom, createRoom, updateRoom, deleteRoom };
