@@ -39,9 +39,9 @@ app.use('/api/auth', require('./routes/authRoutes'));
 app.use('/api/public', require('./routes/publicRoutes'));
 
 // TV2 (Phòng, Khách thuê & Hợp đồng ở ghép):
-// app.use('/api/rooms', require('./routes/roomRoutes'));
-// app.use('/api/tenants', require('./routes/tenantRoutes'));
-// app.use('/api/contracts', require('./routes/contractRoutes'));
+app.use('/api/rooms', require('./routes/roomRoutes'));
+app.use('/api/tenants', require('./routes/tenantRoutes'));
+app.use('/api/contracts', require('./routes/contractRoutes'));
 
 // TV3 (Điện nước & Hóa đơn):
 // app.use('/api/utilities', require('./routes/utilityRoutes'));

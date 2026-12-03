@@ -8,6 +8,11 @@ import LandingPage from './pages/public/LandingPage';
 import LoginPage from './pages/auth/LoginPage';
 import ForbiddenPage from './pages/ForbiddenPage';
 
+import RoomsPage from './pages/admin/RoomsPage';
+import TenantsPage from './pages/admin/TenantsPage';
+import ContractsPage from './pages/admin/ContractsPage';
+
+
 const { Title, Text } = Typography;
 
 // Component giữ chỗ tạm cho các trang của TV2, TV3, TV4 trước khi ghép
@@ -37,9 +42,9 @@ export default function App() {
           <Route path="dashboard" element={<PlaceholderPage title="Dashboard Tổng quan (TV4)" />} />
           <Route path="maintenance" element={<PlaceholderPage title="Quản lý Báo cáo Sự cố (TV4)" />} />
           {/* TV2 */}
-          <Route path="rooms" element={<PlaceholderPage title="Quản lý Phòng (TV2)" />} />
-          <Route path="tenants" element={<PlaceholderPage title="Quản lý Khách thuê (TV2)" />} />
-          <Route path="contracts" element={<PlaceholderPage title="Quản lý Hợp đồng & Ở ghép (TV2)" />} />
+          <Route path="rooms" element={<RoomsPage />} />
+          <Route path="tenants" element={<TenantsPage />} />
+          <Route path="contracts" element={<ContractsPage />} />
           {/* TV3 */}
           <Route path="utilities" element={<PlaceholderPage title="Chốt Điện & Nước (TV3)" />} />
           <Route path="invoices" element={<PlaceholderPage title="Quản lý Hóa đơn & VietQR (TV3)" />} />
