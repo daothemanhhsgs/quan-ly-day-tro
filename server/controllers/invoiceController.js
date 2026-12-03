@@ -51,6 +51,14 @@ function getActiveTenants(contract) {
   return (contract?.tenants ?? []).filter((tenant) => tenant.status === 'ACTIVE');
 }
 
+function getRepresentative(contract, activeTenants) {
+  const current = activeTenants.find((tenant) => tenant.isRepresentative);
+  if (current || contract?.status !== 'ENDED') {
+    return current?.userId;
+  }
+  return contract.tenants?.find((tenant) => tenant.isRepresentative)?.userId;
+}
+
 function getVietqrUrl(invoice, roomNumber) {
   if (invoice.status !== 'UNPAID' || !Number.isSafeInteger(invoice.totalAmount) ||
       invoice.totalAmount <= 0 || invoice.totalAmount > 9999999999999) {
@@ -86,7 +94,7 @@ function withInvoiceDetails(query) {
     .populate({ path: 'roomId', select: 'roomNumber', transform: (room, id) => room ?? { _id: id } })
     .populate({
       path: 'contractId',
-      select: 'tenants',
+      select: 'status tenants',
       populate: { path: 'tenants.userId', model: User, select: 'fullName email phone' },
       transform: (contract, id) => contract ?? { _id: id },
     })
@@ -96,8 +104,6 @@ function withInvoiceDetails(query) {
 function presentInvoice(invoice) {
   const { roomId: room, contractId: contract, ...fields } = invoice;
   const activeTenants = getActiveTenants(contract);
-  const representative = activeTenants.find((tenant) => tenant.isRepresentative)
-    ?? contract?.tenants?.find((tenant) => tenant.isRepresentative);
   const roomNumber = room?.roomNumber ?? null;
 
   return {
@@ -105,7 +111,7 @@ function presentInvoice(invoice) {
     roomId: room?._id ?? null,
     contractId: contract?._id ?? null,
     roomNumber,
-    representative: representative?.userId ?? null,
+    representative: getRepresentative(contract, activeTenants) ?? null,
     activeMembers: activeTenants.length,
     vietqrUrl: getVietqrUrl(invoice, roomNumber),
   };
@@ -417,10 +423,10 @@ async function emailInvoice(req, res) {
       return sendError(res, 400, INVOICE_PAID);
     }
 
-    const representative = getActiveTenants(invoice.contractId)
-      .find((tenant) => tenant.isRepresentative)?.userId;
+    const contract = invoice.contractId;
+    const representative = getRepresentative(contract, getActiveTenants(contract));
     if (!representative?.email) {
-      return sendError(res, 400, 'Người đại diện đang ở chưa có địa chỉ email.');
+      return sendError(res, 400, 'Người đại diện của hợp đồng chưa có địa chỉ email.');
     }
 
     const roomNumber = invoice.roomId?.roomNumber ?? null;
