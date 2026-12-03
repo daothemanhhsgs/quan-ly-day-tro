@@ -24,40 +24,42 @@ const getAvailableRooms = async (req, res, next) => {
 
     // Lọc theo khoảng giá thuê
     if ((minPrice !== undefined && minPrice !== '') || (maxPrice !== undefined && maxPrice !== '')) {
-      filter.monthlyRent = {};
+      const rentRange = {};
 
       if (minPrice !== undefined && minPrice !== '') {
         const min = Number(minPrice);
-        if (Number.isNaN(min) || min < 0) {
+        if (!Number.isFinite(min) || min < 0) {
           return res.status(400).json({
             success: false,
             message: 'Giá tối thiểu không hợp lệ.',
           });
         }
-        filter.price.$gte = min;
+        rentRange.$gte = min;
       }
 
       if (maxPrice !== undefined && maxPrice !== '') {
         const max = Number(maxPrice);
-        if (Number.isNaN(max) || max < 0) {
+        if (!Number.isFinite(max) || max < 0) {
           return res.status(400).json({
             success: false,
             message: 'Giá tối đa không hợp lệ.',
           });
         }
-        filter.price.$lte = max;
+        rentRange.$lte = max;
       }
 
       if (
-        filter.price.$gte !== undefined &&
-        filter.price.$lte !== undefined &&
-        filter.price.$gte > filter.price.$lte
+        rentRange.$gte !== undefined &&
+        rentRange.$lte !== undefined &&
+        rentRange.$gte > rentRange.$lte
       ) {
         return res.status(400).json({
           success: false,
           message: 'Giá tối thiểu không được lớn hơn giá tối đa.',
         });
       }
+
+      filter.monthlyRent = rentRange;
     }
 
     const rooms = await Room.find(filter).sort({ floor: 1, roomNumber: 1 });
