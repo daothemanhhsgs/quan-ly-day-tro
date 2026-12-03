@@ -3,7 +3,7 @@ const path = require('path');
 const express = require('express');
 const cors = require('cors');
 const connectDB = require('./config/db');
-require('./models/user');
+  require('./models/user');
 const app = express();
 
 // 1. Kết nối MongoDB Atlas
