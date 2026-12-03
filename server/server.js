@@ -44,8 +44,8 @@ app.use('/api/tenants', require('./routes/tenantRoutes'));
 app.use('/api/contracts', require('./routes/contractRoutes'));
 
 // TV3 (Điện nước & Hóa đơn):
-// app.use('/api/utilities', require('./routes/utilityRoutes'));
-// app.use('/api/invoices', require('./routes/invoiceRoutes'));
+app.use('/api/utilities', require('./routes/utilityRoutes'));
+app.use('/api/invoices', require('./routes/invoiceRoutes'));
 
 // TV4 (Cổng khách thuê, Báo sự cố & Dashboard):
 // app.use('/api/tenant-portal', require('./routes/tenantPortalRoutes'));

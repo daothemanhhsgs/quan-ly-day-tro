@@ -12,6 +12,8 @@ import RoomsPage from './pages/admin/RoomsPage';
 import TenantsPage from './pages/admin/TenantsPage';
 import ContractsPage from './pages/admin/ContractsPage';
 
+import UtilitiesPage from './pages/admin/UtilitiesPage';
+import InvoicesPage from './pages/admin/InvoicesPage';
 
 const { Title, Text } = Typography;
 
@@ -46,8 +48,8 @@ export default function App() {
           <Route path="tenants" element={<TenantsPage />} />
           <Route path="contracts" element={<ContractsPage />} />
           {/* TV3 */}
-          <Route path="utilities" element={<PlaceholderPage title="Chốt Điện & Nước (TV3)" />} />
-          <Route path="invoices" element={<PlaceholderPage title="Quản lý Hóa đơn & VietQR (TV3)" />} />
+          <Route path="utilities" element={<UtilitiesPage />} />
+          <Route path="invoices" element={<InvoicesPage />} />
         </Route>
       </Route>
 
