@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const pricing = require('../config/pricing');
 const Contract = require('../models/Contract');
 const Room = require('../models/Room');
 const User = require('../models/User');
@@ -63,7 +64,15 @@ function readAmount(value, label) {
 }
 
 function readBilling(body, deposit) {
-  const billing = { deposit: readAmount(deposit, 'Tiền cọc') };
+  const billing = {
+    deposit: readAmount(deposit, 'Tiền cọc'),
+    electricPrice: pricing.electricPrice,
+    waterPrice: pricing.waterPrice,
+    serviceFees: {
+      wifi: pricing.wifiFee,
+      trash: pricing.trashFeePerPerson,
+    },
+  };
   if (body.electricPrice !== undefined) {
     billing.electricPrice = readAmount(body.electricPrice, 'Đơn giá điện');
   }
@@ -74,7 +83,6 @@ function readBilling(body, deposit) {
     if (!body.serviceFees || typeof body.serviceFees !== 'object' || Array.isArray(body.serviceFees)) {
       throw new ContractError(400, 'Phí dịch vụ không hợp lệ.');
     }
-    billing.serviceFees = {};
     for (const [field, label] of Object.entries(SERVICE_FEES)) {
       if (body.serviceFees[field] !== undefined) {
         billing.serviceFees[field] = readAmount(body.serviceFees[field], label);

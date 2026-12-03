@@ -137,6 +137,9 @@ async function listTenants(req, res) {
     }
 
     const filter = { role: 'TENANT' };
+    if (availableOnly === 'true') {
+      filter.isActive = { $ne: false };
+    }
     const keyword = search?.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     if (keyword) {
       const text = new RegExp(keyword, 'i');
