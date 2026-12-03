@@ -48,9 +48,10 @@ app.use('/api/utilities', require('./routes/utilityRoutes'));
 app.use('/api/invoices', require('./routes/invoiceRoutes'));
 
 // TV4 (Cổng khách thuê, Báo sự cố & Dashboard):
-// app.use('/api/tenant-portal', require('./routes/tenantPortalRoutes'));
-// app.use('/api/maintenance', require('./routes/maintenanceRoutes'));
-// app.use('/api/dashboard', require('./routes/dashboardRoutes'));
+app.use('/api/tenant-portal', require('./routes/tenantPortalRoutes'));
+app.use('/api/tenant', require('./routes/tenantPortalRoutes'));
+app.use('/api/maintenance', require('./routes/maintenanceRoutes'));
+app.use('/api/dashboard', require('./routes/dashboardRoutes'));
 
 // 5. Xử lý Route không tồn tại (404)
 app.use((req, res) => {

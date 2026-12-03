@@ -15,6 +15,15 @@ import ContractsPage from './pages/admin/ContractsPage';
 import UtilitiesPage from './pages/admin/UtilitiesPage';
 import InvoicesPage from './pages/admin/InvoicesPage';
 
+// Admin (TV4)
+import DashboardPage from './pages/admin/DashboardPage';
+import AdminMaintenancePage from './pages/admin/AdminMaintenancePage';
+
+// Tenant (TV4)
+import MyRoomPage from './pages/tenant/MyRoomPage';
+import MyInvoicesPage from './pages/tenant/MyInvoicesPage';
+import TenantMaintenancePage from './pages/tenant/TenantMaintenancePage';
+
 const { Title, Text } = Typography;
 
 // Component giữ chỗ tạm cho các trang của TV2, TV3, TV4 trước khi ghép
@@ -41,8 +50,8 @@ export default function App() {
       <Route element={<ProtectedRoute allowedRoles={['ADMIN']} />}>
         <Route path="/admin" element={<AdminLayout />}>
           {/* TV4 */}
-          <Route path="dashboard" element={<PlaceholderPage title="Dashboard Tổng quan (TV4)" />} />
-          <Route path="maintenance" element={<PlaceholderPage title="Quản lý Báo cáo Sự cố (TV4)" />} />
+          <Route path="dashboard" element={<DashboardPage />} />
+          <Route path="maintenance" element={<AdminMaintenancePage />} />
           {/* TV2 */}
           <Route path="rooms" element={<RoomsPage />} />
           <Route path="tenants" element={<TenantsPage />} />
@@ -57,9 +66,9 @@ export default function App() {
       <Route element={<ProtectedRoute allowedRoles={['TENANT']} />}>
         <Route path="/tenant" element={<TenantLayout />}>
           {/* TV4 */}
-          <Route path="my-room" element={<PlaceholderPage title="Phòng của tôi (TV4)" />} />
-          <Route path="my-invoices" element={<PlaceholderPage title="Hóa đơn & VietQR (TV4)" />} />
-          <Route path="maintenance" element={<PlaceholderPage title="Báo cáo Sự cố (TV4)" />} />
+          <Route path="my-room" element={<MyRoomPage />} />
+          <Route path="my-invoices" element={<MyInvoicesPage />} />
+          <Route path="maintenance" element={<TenantMaintenancePage />} />
         </Route>
       </Route>
 
