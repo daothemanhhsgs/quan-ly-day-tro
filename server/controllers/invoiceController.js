@@ -362,6 +362,36 @@ async function generateInvoices(req, res) {
   }
 }
 
+class InvoiceActionError extends Error {
+  constructor(status, message) {
+    super(message);
+    this.status = status;
+  }
+}
+
+async function changeUnpaidInvoice(id, paidMessage, change) {
+  const invoice = await Invoice.findById(id).select('roomId').lean();
+  if (!invoice) {
+    throw new InvoiceActionError(404, INVOICE_NOT_FOUND);
+  }
+
+  return mongoose.connection.transaction(async (session) => {
+    // Xóa, thanh toán, tạo hóa đơn và chốt số đều khóa cùng bản ghi phòng.
+    if (invoice.roomId) {
+      await Room.updateOne({ _id: invoice.roomId }, { $inc: { __v: 1 } }, { session, timestamps: false });
+    }
+    const changed = await change({ _id: invoice._id, status: 'UNPAID' }, session);
+    if (changed) {
+      return changed;
+    }
+
+    if (await Invoice.exists({ _id: invoice._id }).session(session)) {
+      throw new InvoiceActionError(400, paidMessage);
+    }
+    throw new InvoiceActionError(404, INVOICE_NOT_FOUND);
+  });
+}
+
 async function payInvoice(req, res) {
   const { paymentMethod } = req.body ?? {};
   if (paymentMethod !== undefined && !['BANK_TRANSFER', 'CASH'].includes(paymentMethod)) {
@@ -369,35 +399,16 @@ async function payInvoice(req, res) {
   }
 
   try {
-    const invoice = await Invoice.findById(req.params.id).select('roomId').lean();
-    if (!invoice) {
-      return sendError(res, 404, INVOICE_NOT_FOUND);
-    }
-
-    const updated = await mongoose.connection.transaction(async (session) => {
-      // Chốt số và thanh toán cùng khóa phòng trước khi truy cập hóa đơn.
-      await Room.updateOne({ _id: invoice.roomId }, { $inc: { __v: 1 } }, {
-        session,
-        timestamps: false,
-      });
-
+    const updated = await changeUnpaidInvoice(req.params.id, INVOICE_PAID, (filter, session) => {
       const changes = { status: 'PAID', paidAt: new Date() };
       if (paymentMethod !== undefined) {
         changes.paymentMethod = paymentMethod;
       }
-      const paid = await Invoice.findOneAndUpdate(
-        { _id: invoice._id, status: 'UNPAID' },
+      return Invoice.findOneAndUpdate(
+        filter,
         { $set: changes },
         { returnDocument: 'after', runValidators: true, session },
       ).select('_id').lean();
-      if (paid) {
-        return paid;
-      }
-
-      const stillExists = await Invoice.exists({ _id: invoice._id }).session(session);
-      const error = new Error(stillExists ? INVOICE_PAID : INVOICE_NOT_FOUND);
-      error.statusCode = stillExists ? 400 : 404;
-      throw error;
     });
 
     const saved = await withInvoiceDetails(Invoice.findById(updated._id));
@@ -406,10 +417,26 @@ async function payInvoice(req, res) {
     }
     return sendSuccess(res, 'Đã xác nhận thanh toán hóa đơn.', presentInvoice(saved));
   } catch (error) {
-    if (error.statusCode === 400 || error.statusCode === 404) {
-      return sendError(res, error.statusCode, error.message);
+    if (error instanceof InvoiceActionError) {
+      return sendError(res, error.status, error.message);
     }
     return sendUnexpectedError(res, error, 'Không thể xác nhận thanh toán hóa đơn.');
+  }
+}
+
+async function deleteInvoice(req, res) {
+  try {
+    const deleted = await changeUnpaidInvoice(
+      req.params.id,
+      'Không thể xóa hóa đơn đã thanh toán.',
+      (filter, session) => Invoice.findOneAndDelete(filter, { session }).select('_id').lean(),
+    );
+    return sendSuccess(res, 'Đã xóa hóa đơn.', { _id: deleted._id });
+  } catch (error) {
+    if (error instanceof InvoiceActionError) {
+      return sendError(res, error.status, error.message);
+    }
+    return sendUnexpectedError(res, error, 'Không thể xóa hóa đơn.');
   }
 }
 
@@ -451,6 +478,7 @@ module.exports = {
   getInvoice,
   generateInvoices,
   payInvoice,
+  deleteInvoice,
   emailInvoice,
   calculateMeterCharge,
   invoicePeriodDates,

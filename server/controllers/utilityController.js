@@ -191,9 +191,9 @@ async function saveReading(req, res) {
     const savedReading = await mongoose.connection.transaction(async (session) => {
       // Cùng khóa phòng với thao tác xác nhận thanh toán hóa đơn.
       const roomLock = await Room.updateOne(
-        { _id: roomId },
+        { _id: roomId, archivedAt: null },
         { $inc: { __v: 1 } },
-        { session, timestamps: false },
+        { session, strictQuery: false, timestamps: false },
       );
       if (roomLock.matchedCount === 0) {
         throw new ReadingError(404, 'Không tìm thấy phòng.');
