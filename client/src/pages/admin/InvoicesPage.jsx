@@ -3,6 +3,7 @@ import { Alert, Button, Empty, Modal, Popconfirm, Select, Space, Table, Tag, mes
 import {
   CheckCircleOutlined,
   ClockCircleOutlined,
+  DeleteOutlined,
   FileTextOutlined,
   MailOutlined,
   PlusOutlined,
@@ -45,6 +46,7 @@ export default function InvoicesPage() {
   const [detail, setDetail] = useState(null);
   const [payment, setPayment] = useState(null);
   const [isPaying, setIsPaying] = useState(false);
+  const [deletingId, setDeletingId] = useState(null);
   const [sendingId, setSendingId] = useState(null);
   const [generateDialog, setGenerateDialog] = useState(null);
   const [isGenerating, setIsGenerating] = useState(false);
@@ -185,6 +187,26 @@ export default function InvoicesPage() {
     }
   }
 
+  async function removeInvoice(invoice) {
+    if (deletingId) return;
+    setDeletingId(invoice._id);
+
+    try {
+      const { message: responseMessage } = await axiosClient.delete(`/invoices/${invoice._id}`);
+      setView((current) => ({
+        ...current,
+        invoices: current.invoices.filter(({ _id }) => _id !== invoice._id),
+      }));
+      setDetailId((current) => current === invoice._id ? null : current);
+      notify.success(responseMessage || 'Đã xóa hóa đơn.');
+    } catch (error) {
+      notify.error(error?.message || 'Không thể xóa hóa đơn.');
+    } finally {
+      setRefresh((value) => value + 1);
+      setDeletingId(null);
+    }
+  }
+
   const columns = [
     {
       title: 'Hóa đơn',
@@ -229,6 +251,7 @@ export default function InvoicesPage() {
             size="small"
             aria-label="Xem hóa đơn"
             icon={<QrcodeOutlined />}
+            disabled={deletingId === invoice._id}
             onClick={() => openDetail(invoice._id)}
           >
             Xem hóa đơn
@@ -238,6 +261,7 @@ export default function InvoicesPage() {
               <Button
                 type="primary"
                 size="small"
+                disabled={deletingId === invoice._id}
                 onClick={() => setPayment({ invoice, method: undefined })}
               >
                 Xác nhận thu
@@ -254,11 +278,30 @@ export default function InvoicesPage() {
                     size="small"
                     aria-label={`Gửi email nhắc thanh toán hóa đơn ${invoice.invoiceCode}`}
                     icon={<MailOutlined />}
-                    disabled={Boolean(sendingId) && sendingId !== invoice._id}
+                    disabled={deletingId === invoice._id || (Boolean(sendingId) && sendingId !== invoice._id)}
                     loading={sendingId === invoice._id}
                   />
                 </Popconfirm>
               )}
+              <Popconfirm
+                title="Xóa hóa đơn chưa thanh toán?"
+                description="Bạn có thể lập lại hóa đơn từ chỉ số điện nước đã chốt."
+                okText="Xóa hóa đơn"
+                cancelText="Hủy"
+                okButtonProps={{ danger: true }}
+                onConfirm={() => removeInvoice(invoice)}
+              >
+                <Button
+                  size="small"
+                  danger
+                  aria-label={`Xóa hóa đơn ${invoice.invoiceCode}`}
+                  icon={<DeleteOutlined />}
+                  disabled={Boolean(deletingId) || sendingId === invoice._id}
+                  loading={deletingId === invoice._id}
+                >
+                  Xóa
+                </Button>
+              </Popconfirm>
             </>
           )}
         </Space>

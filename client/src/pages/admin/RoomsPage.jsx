@@ -62,8 +62,9 @@ export default function RoomsPage() {
           <Button size="small" aria-label={'Sửa phòng ' + room.roomNumber} onClick={() => setEditor(room)}>Sửa</Button>
           <Popconfirm
             title={'Xóa phòng ' + room.roomNumber + '?'}
-            description="Phòng đã có lịch sử sẽ không thể xóa."
+            description="Phòng sẽ được gỡ khỏi danh sách. Hợp đồng và hóa đơn cũ vẫn được lưu."
             okText="Xóa"
+            okButtonProps={{ danger: true }}
             cancelText="Hủy"
             onConfirm={() => removeRoom(room)}
           >
@@ -71,7 +72,7 @@ export default function RoomsPage() {
               size="small"
               danger
               aria-label={'Xóa phòng ' + room.roomNumber}
-              disabled={room.hasActiveContract || (Boolean(deleting) && deleting !== room._id)}
+              disabled={room.hasActiveContract || room.status === 'OCCUPIED' || (Boolean(deleting) && deleting !== room._id)}
               loading={deleting === room._id}
             >
               Xóa

@@ -9,6 +9,7 @@ const MaintenanceRequest = require('../models/MaintenanceRequest');
 const UtilityReading = require('../models/UtilityReading');
 
 const ROOM_STATUSES = ['AVAILABLE', 'OCCUPIED', 'MAINTENANCE'];
+const VISIBLE_ROOM = { archivedAt: null };
 const UPLOAD_DIRECTORY = path.resolve(__dirname, '../uploads');
 const PNG_START = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
 const JPEG_START = Buffer.from([255, 216, 255]);
@@ -188,7 +189,10 @@ function readFilters(query) {
 
 async function listRooms(req, res) {
   try {
-    const rooms = await Room.find(readFilters(req.query)).sort({ floor: 1, roomNumber: 1, _id: 1 }).lean();
+    const rooms = await Room.find({ ...VISIBLE_ROOM, ...readFilters(req.query) })
+      .setOptions({ strictQuery: false })
+      .sort({ floor: 1, roomNumber: 1, _id: 1 })
+      .lean();
     const occupancy = await occupancyForRooms(rooms.map((room) => room._id));
     return res.json({
       success: true,
@@ -202,7 +206,9 @@ async function listRooms(req, res) {
 
 async function getRoom(req, res) {
   try {
-    const room = await Room.findById(req.params.id).lean();
+    const room = await Room.findOne({ _id: req.params.id, ...VISIBLE_ROOM })
+      .setOptions({ strictQuery: false })
+      .lean();
     if (!room) throw new RoomError(404, 'Không tìm thấy phòng.');
     const occupancy = await occupancyForRooms([room._id]);
     return res.json({
@@ -234,8 +240,8 @@ async function createRoom(req, res) {
 
 async function lockRoom(id, session) {
   // Cùng khóa phòng với các thao tác thay đổi hợp đồng hoặc thành viên.
-  const room = await Room.findByIdAndUpdate(id, { $inc: { __v: 1 } }, {
-    session, timestamps: false, returnDocument: 'after',
+  const room = await Room.findOneAndUpdate({ _id: id, ...VISIBLE_ROOM }, { $inc: { __v: 1 } }, {
+    session, strictQuery: false, timestamps: false, returnDocument: 'after',
   }).lean();
   if (!room) throw new RoomError(404, 'Không tìm thấy phòng.');
   return room;
@@ -277,21 +283,33 @@ async function updateRoom(req, res) {
 
 async function deleteRoom(req, res) {
   try {
-    await mongoose.connection.transaction(async (session) => {
+    const archived = await mongoose.connection.transaction(async (session) => {
       const room = await lockRoom(req.params.id, session);
       const key = { roomId: room._id };
+      if (room.status === 'OCCUPIED' || await Contract.exists({ ...key, status: 'ACTIVE' }).session(session)) {
+        throw new RoomError(400, 'Hãy thanh lý hợp đồng đang hoạt động trước khi xóa phòng.');
+      }
+
       const references = [Contract, Invoice, UtilityReading, MaintenanceRequest];
-      if (room.status === 'OCCUPIED') {
-        throw new RoomError(400, 'Phòng đang thuê. Hãy thanh lý hợp đồng trước khi đổi sang bảo trì.');
-      }
       for (const Model of references) {
-        if (await Model.exists(key).session(session)) {
-          throw new RoomError(400, 'Phòng đã có lịch sử sử dụng. Hãy chuyển sang bảo trì thay vì xóa.');
-        }
+        if (!await Model.exists(key).session(session)) continue;
+        // Giữ phòng cho dữ liệu lịch sử và ẩn khỏi các luồng quản lý, cho thuê.
+        await Room.updateOne(
+          { _id: room._id },
+          { $set: { archivedAt: new Date(), status: 'MAINTENANCE' } },
+          { session, strict: false, runValidators: true },
+        );
+        return true;
       }
+
       await Room.deleteOne({ _id: room._id }).session(session);
+      return false;
     });
-    return res.json({ success: true, message: 'Đã xóa phòng.', data: { _id: req.params.id } });
+    return res.json({
+      success: true,
+      message: archived ? 'Đã xóa phòng khỏi danh sách và lưu lịch sử.' : 'Đã xóa phòng.',
+      data: { _id: req.params.id, archived },
+    });
   } catch (error) {
     return handleError(res, error, 'Không thể xóa phòng.');
   }
